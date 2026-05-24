@@ -1,0 +1,211 @@
+
+<h2 class="sr-only">Космическая викторина на знание Python: 15 вопросов с кодом и объяснениями</h2>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+#app{font-family:var(--font-sans);min-height:600px;background:#050914;border-radius:var(--border-radius-lg);overflow:hidden;position:relative}
+canvas#stars{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.sc{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:600px;padding:28px 22px;text-align:center;position:relative;z-index:1}
+.sc.on{display:flex}
+.orb{font-family:'Orbitron',var(--font-sans)}
+.planet{font-size:52px;margin-bottom:10px;filter:drop-shadow(0 0 16px #7c6ef7)}
+.gtitle{font-family:'Orbitron',var(--font-sans);font-size:26px;font-weight:700;color:#e0d8ff;letter-spacing:3px;margin-bottom:4px;text-shadow:0 0 20px #534AB7}
+.gsub{font-size:11px;color:#6b7ca4;letter-spacing:2px;margin-bottom:18px;text-transform:uppercase}
+.story{font-size:13px;color:#8a97b8;max-width:440px;line-height:1.7;margin-bottom:20px}
+.lvls{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;justify-content:center}
+.lvl{padding:5px 14px;border-radius:20px;font-size:11px;font-weight:500;border:0.5px solid #2a3a6e;color:#6b84c4;background:#0d1635}
+.stbtn{padding:13px 38px;font-size:14px;font-family:'Orbitron',var(--font-sans);font-weight:700;background:linear-gradient(135deg,#3a2f9e,#534AB7);border:1px solid #7c6ef7;border-radius:30px;cursor:pointer;color:#e0d8ff;letter-spacing:1px;box-shadow:0 0 24px #3a2f9e88}
+.stbtn:hover{background:linear-gradient(135deg,#534AB7,#7c6ef7)}
+.hud{display:flex;justify-content:space-between;width:100%;max-width:620px;padding:8px 16px;border:0.5px solid #1e2d5e;border-radius:30px;background:#0a1128cc;margin-bottom:14px;backdrop-filter:blur(4px)}
+.hi{font-size:11px;color:#4a5a8a}
+.hv{font-size:13px;font-weight:500;color:#c8d4f8;font-family:'Orbitron',var(--font-sans)}
+.pbar{width:100%;max-width:620px;height:3px;background:#0d1635;border-radius:2px;margin-bottom:18px;overflow:hidden;border:0.5px solid #1e2d5e}
+.pfill{height:100%;background:linear-gradient(90deg,#534AB7,#a084f7);transition:width 0.5s;border-radius:2px;box-shadow:0 0 8px #7c6ef7}
+.diff{display:inline-block;font-size:10px;font-weight:500;padding:3px 14px;border-radius:20px;margin-bottom:12px;letter-spacing:1px;text-transform:uppercase;font-family:'Orbitron',var(--font-sans)}
+.d1{background:#0a1f0a;color:#4caf82;border:0.5px solid #1e5c3a}
+.d2{background:#1a1400;color:#e6a830;border:0.5px solid #5c4200}
+.d3{background:#1a0a0a;color:#e05555;border:0.5px solid #5c1e1e}
+.qtxt{font-size:15px;font-weight:500;color:#c8d4f8;max-width:580px;line-height:1.6;margin-bottom:16px}
+.cb{font-family:var(--font-mono);font-size:13px;background:#060d1e;border:0.5px solid #1e2d5e;border-radius:var(--border-radius-md);padding:14px 16px;margin-bottom:16px;text-align:left;width:100%;max-width:620px;color:#a0c4ff;white-space:pre;line-height:1.65;box-shadow:0 0 16px #1a2a5e44}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:620px}
+.ob{padding:11px 14px;font-size:13px;font-family:var(--font-mono);background:#090f24;border:0.5px solid #1e2d5e;border-radius:var(--border-radius-md);cursor:pointer;color:#8a9fc8;text-align:left;transition:background 0.15s,border-color 0.15s,color 0.15s;line-height:1.4}
+.ob:hover:not(:disabled){background:#0d1635;border-color:#534AB7;color:#c8d4f8}
+.ob.ok{background:#071a0e;border-color:#2e7d52;color:#7ee8a2}
+.ob.no{background:#1a0707;border-color:#7d2e2e;color:#f08080}
+.ob:disabled{cursor:default}
+.fb{margin-top:14px;width:100%;max-width:620px;padding:12px 16px;border-radius:var(--border-radius-md);font-size:13px;line-height:1.6;text-align:left}
+.fb.ok{background:#071a0e;color:#7ee8a2;border:0.5px solid #2e7d52}
+.fb.no{background:#1a0707;color:#f08080;border:0.5px solid #7d2e2e}
+.nb{margin-top:12px;padding:9px 28px;font-size:13px;font-family:'Orbitron',var(--font-sans);background:#0d1635;border:0.5px solid #534AB7;border-radius:20px;cursor:pointer;color:#a084f7;font-weight:500}
+.nb:hover{background:#141d40;border-color:#7c6ef7;color:#c8b8ff}
+.bscore{font-size:48px;font-weight:700;color:#a084f7;margin:10px 0;font-family:'Orbitron',var(--font-sans);text-shadow:0 0 24px #534AB7}
+.rmsg{font-size:17px;font-weight:500;color:#c8d4f8;margin-bottom:6px}
+.rsub{font-size:12px;color:#4a5a8a;margin-bottom:20px}
+.stars-row{font-size:28px;margin-bottom:8px;letter-spacing:6px}
+.scards{display:flex;gap:10px;margin-bottom:20px;max-width:420px}
+.scard{flex:1;background:#090f24;border:0.5px solid #1e2d5e;border-radius:var(--border-radius-md);padding:12px;text-align:center}
+.scard .sv{font-size:20px;font-weight:500;color:#c8d4f8;font-family:'Orbitron',var(--font-sans)}
+.scard .sl{font-size:10px;color:#4a5a8a;margin-top:3px;text-transform:uppercase;letter-spacing:0.5px}
+.review-list{width:100%;max-width:620px;display:flex;flex-direction:column;gap:7px;margin-bottom:20px;max-height:220px;overflow-y:auto}
+.rv{padding:9px 14px;border-radius:var(--border-radius-md);font-size:12px;text-align:left;display:flex;gap:10px;align-items:flex-start}
+.rv.ok{background:#071a0e;border:0.5px solid #2e7d52;color:#7ee8a2}
+.rv.no{background:#1a0707;border:0.5px solid #7d2e2e;color:#f08080}
+.rv-txt{line-height:1.4}
+</style>
+
+<div id="app">
+<canvas id="stars"></canvas>
+
+<div class="sc on" id="s-start">
+  <div class="planet">🪐</div>
+  <div class="gtitle orb">PYTHON COSMOS</div>
+  <div class="gsub">Межгалактическая академия кода</div>
+  <p class="story">Станция «Серпентис» в опасности. Бортовой ИИ потерял управление системами — он принимает только команды на чистом Python. Ты — единственный разработчик на борту. 15 раундов, 3 жизни. Спаси станцию.</p>
+  <div class="lvls">
+    <div class="lvl">🟢 Сектор Alpha — 1-5</div>
+    <div class="lvl">🟡 Сектор Beta — 6-10</div>
+    <div class="lvl">🔴 Сектор Omega — 11-15</div>
+  </div>
+  <button class="stbtn" onclick="startGame()">ЗАПУСТИТЬ МИССИЮ ▶</button>
+</div>
+
+<div class="sc" id="s-q">
+  <div class="hud">
+    <div class="hi">РАУНД <span class="hv" id="qn">1/15</span></div>
+    <div class="hi">⚡ <span class="hv" id="qs">0</span></div>
+    <div class="hi">❤️ <span class="hv" id="ql">3</span></div>
+    <div class="hi">🎯 <span class="hv" id="qacc">100%</span></div>
+  </div>
+  <div class="pbar"><div class="pfill" id="qp" style="width:0%"></div></div>
+  <div class="diff" id="qd"></div>
+  <div class="qtxt" id="qt"></div>
+  <div class="cb" id="qc" style="display:none"></div>
+  <div class="opts" id="qo"></div>
+  <div class="fb" id="qf" style="display:none"></div>
+  <button class="nb" id="qnb" style="display:none" onclick="nextQ()">Следующий раунд →</button>
+</div>
+
+<div class="sc" id="s-end">
+  <div class="stars-row" id="est"></div>
+  <div class="rmsg" id="emsg"></div>
+  <div class="bscore" id="esc">0</div>
+  <div class="rsub">очков из 1500</div>
+  <div class="scards">
+    <div class="scard"><div class="sv" id="ecr">0</div><div class="sl">верных</div></div>
+    <div class="scard"><div class="sv" id="ewr">0</div><div class="sl">ошибок</div></div>
+    <div class="scard"><div class="sv" id="eac">0%</div><div class="sl">точность</div></div>
+  </div>
+  <div class="review-list" id="review"></div>
+  <button class="stbtn" onclick="restart()">НОВАЯ МИССИЯ 🔄</button>
+</div>
+
+</div>
+
+<script>
+(function(){
+  const c=document.getElementById('stars');
+  function resize(){c.width=c.offsetWidth;c.height=c.offsetHeight}
+  resize();
+  const ctx=c.getContext('2d');
+  const S=Array.from({length:120},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.2+0.2,a:Math.random(),da:Math.random()*0.008+0.002}));
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    S.forEach(s=>{
+      s.a+=s.da;if(s.a>1||s.a<0)s.da*=-1;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(180,200,255,${s.a*0.8})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+  window.addEventListener('resize',resize);
+})();
+
+const Q=[
+  {d:"СЕКТОР ALPHA",dc:"d1",q:"Что выведет этот код?",c:"print(type(42))",o:["int","<class 'int'>","42","number"],a:1,e:"type() возвращает тип данных в виде <class 'тип'>. Для числа 42 это <class 'int'>. Именно так Python выводит тип."},
+  {d:"СЕКТОР ALPHA",dc:"d1",q:"Какой результат у этого выражения?",c:"print(10 % 3)",o:["3","1","0","3.33"],a:1,e:"% — оператор остатка от деления. 10 = 3×3 + 1, остаток равен 1. Полезен для проверки чётности: x % 2 == 0."},
+  {d:"СЕКТОР ALPHA",dc:"d1",q:"Что выведет код?",c:'s = "hello"\nprint(len(s))',o:["hello","4","5","6"],a:2,e:"len() считает количество символов в строке. В слове hello ровно 5 символов — пробелов нет."},
+  {d:"СЕКТОР ALPHA",dc:"d1",q:"Как правильно создать список в Python?",c:null,o:["lst = (1, 2, 3)","lst = {1, 2, 3}","lst = [1, 2, 3]","lst = <1, 2, 3>"],a:2,e:"Список создаётся квадратными скобками []. Скобки () — кортеж, фигурные {} — множество или словарь."},
+  {d:"СЕКТОР ALPHA",dc:"d1",q:"Что выведет этот код?",c:'x = True\nprint(not x)',o:["True","False","not True","Ошибку"],a:1,e:"not — оператор отрицания. not True = False, not False = True. Переворачивает логическое значение."},
+  {d:"СЕКТОР BETA",dc:"d2",q:"Что выведет этот код?",c:'nums = [10, 20, 30, 40]\nprint(nums[1])',o:["10","20","30","Ошибку"],a:1,e:"Индексация в Python с нуля. nums[0]=10, nums[1]=20, nums[2]=30. Запомни: первый элемент — это индекс 0."},
+  {d:"СЕКТОР BETA",dc:"d2",q:"Что выведет этот код?",c:'for i in range(3):\n    print(i)',o:["1 2 3","0 1 2 3","0 1 2","1 2"],a:2,e:"range(3) генерирует 0, 1, 2 — три числа, начиная с нуля. До 3 не включая 3. Цикл выводит каждое на новой строке."},
+  {d:"СЕКТОР BETA",dc:"d2",q:"Что выведет код?",c:'def greet(name):\n    return "Привет, " + name\n\nprint(greet("Алиса"))',o:["Привет,","Привет, Алиса","greet(Алиса)","Ошибку"],a:1,e:"Функция greet возвращает строку 'Привет, ' + переданное имя. При вызове greet('Алиса') получим 'Привет, Алиса'."},
+  {d:"СЕКТОР BETA",dc:"d2",q:"Что выведет этот код?",c:'a = [1, 2, 3]\na.append(4)\nprint(len(a))',o:["3","4","[1,2,3,4]","Ошибку"],a:1,e:"append() добавляет элемент в конец списка. После append(4) список [1,2,3,4] — 4 элемента. len() вернёт 4."},
+  {d:"СЕКТОР BETA",dc:"d2",q:"Что выведет этот код?",c:'x = 5\nif x > 3:\n    print("A")\nelse:\n    print("B")',o:["B","A","AB","Ничего"],a:1,e:"x=5, условие x>3 истинно, выполняется блок if → выводится A. Блок else пропускается."},
+  {d:"СЕКТОР OMEGA",dc:"d3",q:"Что выведет этот код?",c:'lst = [1, 2, 3, 4, 5]\nprint(lst[1:3])',o:["[1, 2, 3]","[2, 3, 4]","[2, 3]","[1, 3]"],a:2,e:"Срез lst[1:3] — элементы с индекса 1 до 3, не включая 3. Индекс 1 → 2, индекс 2 → 3. Результат: [2, 3]."},
+  {d:"СЕКТОР OMEGA",dc:"d3",q:"Что выведет этот код?",c:'def add(a, b=10):\n    return a + b\n\nprint(add(5))',o:["Ошибку","5","10","15"],a:3,e:"b=10 — аргумент по умолчанию. Если b не передан, он равен 10. add(5) → a=5, b=10, результат 15."},
+  {d:"СЕКТОР OMEGA",dc:"d3",q:"Что выведет этот код?",c:'nums = [1,2,3,4,5]\nresult = [x*2 for x in nums if x % 2 == 0]\nprint(result)',o:["[2,4,6,8,10]","[4, 8]","[2, 4]","[1,3,5]"],a:1,e:"List comprehension: берём чётные x (2 и 4), умножаем на 2. Получаем [4, 8]."},
+  {d:"СЕКТОР OMEGA",dc:"d3",q:"Что выведет этот код?",c:'d = {"a": 1, "b": 2}\nprint(list(d.keys()))',o:['{"a","b"}','["a", "b"]',"[1, 2]","a b"],a:1,e:"d.keys() возвращает ключи словаря. list() превращает их в список. Результат: ['a', 'b']."},
+  {d:"СЕКТОР OMEGA",dc:"d3",q:"Что выведет этот код?",c:'x = [1, 2, 3]\ny = x\ny.append(4)\nprint(x)',o:["[1, 2, 3]","[1, 2, 3, 4]","[4]","Ошибку"],a:1,e:"Списки передаются по ссылке! y = x не копирует — оба имени указывают на один объект. Изменение y меняет x. Чтобы копировать: y = x.copy()."}
+];
+
+let cur=0,score=0,lives=3,corr=0,wrng=0,answered=false,history=[];
+
+function show(id){document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on')}
+function startGame(){cur=0;score=0;lives=3;corr=0;wrng=0;history=[];show('s-q');renderQ()}
+
+function renderQ(){
+  if(lives<=0){endGame(true);return}
+  const q=Q[cur];
+  document.getElementById('qn').textContent=(cur+1)+'/'+Q.length;
+  document.getElementById('qs').textContent=score;
+  document.getElementById('ql').textContent='❤️'.repeat(lives);
+  const total=corr+wrng;
+  document.getElementById('qacc').textContent=total?Math.round(corr/total*100)+'%':'100%';
+  document.getElementById('qp').style.width=Math.round(cur/Q.length*100)+'%';
+  const dEl=document.getElementById('qd');dEl.textContent=q.d;dEl.className='diff '+q.dc;
+  document.getElementById('qt').textContent=q.q;
+  const cb=document.getElementById('qc');
+  if(q.c){cb.textContent=q.c;cb.style.display='block'}else{cb.style.display='none'}
+  const oc=document.getElementById('qo');oc.innerHTML='';
+  q.o.forEach((o,i)=>{const b=document.createElement('button');b.className='ob';b.textContent=o;b.onclick=()=>answer(i);oc.appendChild(b)});
+  document.getElementById('qf').style.display='none';
+  document.getElementById('qnb').style.display='none';
+  answered=false;
+}
+
+function answer(i){
+  if(answered)return;answered=true;
+  const q=Q[cur];
+  const bs=document.querySelectorAll('.ob');
+  bs.forEach(b=>b.disabled=true);
+  const fb=document.getElementById('qf');
+  const isOk=i===q.a;
+  if(isOk){bs[i].classList.add('ok');score+=100;corr++;fb.className='fb ok';fb.textContent='✅ '+q.e}
+  else{bs[i].classList.add('no');bs[q.a].classList.add('ok');lives--;wrng++;fb.className='fb no';fb.textContent='❌ Неверно. '+q.e}
+  history.push({q:q.q,ok:isOk});
+  fb.style.display='block';
+  document.getElementById('ql').textContent='❤️'.repeat(Math.max(0,lives));
+  document.getElementById('qs').textContent=score;
+  document.getElementById('qacc').textContent=Math.round(corr/Math.max(1,corr+wrng)*100)+'%';
+  document.getElementById('qnb').style.display='inline-block';
+}
+
+function nextQ(){cur++;if(cur>=Q.length){endGame(false)}else{renderQ()}}
+
+function endGame(over){
+  const acc=Math.round(corr/Math.max(1,corr+wrng)*100);
+  let stars,msg;
+  if(over){stars='☄️💀☄️';msg='Станция потеряна... Но ты знаешь больше чем раньше!'}
+  else if(acc===100){stars='🌟🏆🌟';msg='Абсолютный командор! Станция спасена!'}
+  else if(acc>=80){stars='⭐⭐⭐';msg='Отличная миссия! Системы восстановлены!'}
+  else if(acc>=60){stars='⭐⭐';msg='Станция держится. Ещё немного практики!'}
+  else{stars='🌙';msg='Продолжай тренировки, пилот!'}
+  document.getElementById('est').textContent=stars;
+  document.getElementById('emsg').textContent=msg;
+  document.getElementById('esc').textContent=score;
+  document.getElementById('ecr').textContent=corr;
+  document.getElementById('ewr').textContent=wrng;
+  document.getElementById('eac').textContent=acc+'%';
+  const rv=document.getElementById('review');rv.innerHTML='';
+  history.forEach(h=>{
+    const d=document.createElement('div');
+    d.className='rv '+(h.ok?'ok':'no');
+    d.innerHTML='<span>'+(h.ok?'✅':'❌')+'</span><span class="rv-txt">'+h.q+'</span>';
+    rv.appendChild(d);
+  });
+  show('s-end');
+}
+
+function restart(){show('s-start')}
+</script>
